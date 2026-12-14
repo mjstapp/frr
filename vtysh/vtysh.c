@@ -213,6 +213,10 @@ static ssize_t vtysh_client_receive(struct vtysh_client *vclient, char *buf,
 			/* Check for cancel/SIGINT */
 			found_sig = frr_sigevent_check_sig(SIGINT);
 			if (vtysh_cancel_p || found_sig) {
+				/* TODO */
+				printf("%s: cancelling, ret %zd, cancel %d, found_sig %d\n",
+				       __func__, ret, vtysh_cancel_p, found_sig);
+
 				ret = 0;
 				break;
 			} else {
@@ -317,6 +321,12 @@ static int vtysh_client_run(struct vtysh_client *vclient, const char *line,
 				ret = write(vclient->fd, VTY_CANCEL_COMMAND,
 					    sizeof(VTY_CANCEL_COMMAND));
 				(void)ret; /* clang-SA */
+
+				vty_out(gvty,
+					"TODO %s: notifying vclient %s, nread %zd, cancel %d, found_sig %d\n",
+					__func__, vclient->name, nread, vtysh_cancel_p,
+					found_sig);
+
 				notified = true;
 			}
 
@@ -4723,6 +4733,37 @@ DEFPY (vtysh_exec_timeout,
 	return CMD_SUCCESS;
 }
 
+/* TODO -- testing */
+DEFPY (vtysh_test_cancel,
+       vtysh_test_cancel_cmd,
+       "vtysh test cancel WORD$name",
+       "Vtysh test commands\n"
+       "Test a command\n"
+       "The 'cancel' command\n"
+       "A single daemon name\n")
+{
+	unsigned int i;
+	const char *teststr = "vty client test cancel";
+
+	/* Set the test boolean */
+	vtysh_cancel_p = true;
+
+	/* Send the client test command to the client, wait for a response */
+	for (i = 0; i < array_size(vtysh_client); i++) {
+		if (strmatch(vtysh_client[i].name, name)) {
+			if (vtysh_client[i].fd > 0) {
+				vty_out(gvty, "=> %s (%d)\n", vtysh_client[i].name,
+					vtysh_client[i].fd);
+				vtysh_client_execute(&vtysh_client[i], teststr);
+				break;
+			}
+		}
+	}
+
+	return CMD_SUCCESS;
+}
+/* TODO */
+
 struct visual_prio {
 	/* 4 characters for nice alignment */
 	const char *label;
@@ -6273,4 +6314,7 @@ void vtysh_init_vty(void)
 	install_element(CONFIG_NODE, &vtysh_enable_password_cmd);
 	install_element(CONFIG_NODE, &no_vtysh_enable_password_cmd);
 	install_element(CONFIG_NODE, &vtysh_exec_timeout_cmd);
+
+	/* TODO testing */
+	install_element(ENABLE_NODE, &vtysh_test_cancel_cmd);
 }

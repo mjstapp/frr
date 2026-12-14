@@ -890,6 +890,8 @@ static void do_show_route_helper(struct vty *vty, struct zebra_vrf *zvrf,
 		/* Periodically check for a cancel signal */
 		if (ctx->cancel_counter++ > ZEBRA_SHOW_CANCEL_COUNT) {
 			if (vty_check_for_cancel(vty)) {
+				/* TODO */
+				zlog_debug("%s: cancelled!", __func__);
 				route_unlock_node(rn);
 				ctx->cancelled = true;
 				break;

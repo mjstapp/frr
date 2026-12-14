@@ -3021,6 +3021,10 @@ bool vty_check_for_cancel(struct vty *vty)
 		/* Read the cancel message from the stream; we want
 		 * to handle it immediately, not as a standalone command.
 		 */
+		/* TODO */
+		zlog_debug("%s: %s found cancel command", __func__,
+			   frr_get_progname());
+
 		nbytes = recv(vty->fd, buf, sizeof(VTY_CANCEL_COMMAND), 0);
 		(void)nbytes;	/* clang-SA */
 	}
@@ -3330,6 +3334,36 @@ DEFPY (log_commands,
 	return CMD_SUCCESS;
 }
 
+/* TODO -- testing */
+DEFPY (vty_client_test_cancel,
+       vty_client_test_cancel_cmd,
+       "vty client test cancel",
+       "Vty commands\n"
+       "Vty client commands\n"
+       "Vty client test commands\n"
+       "Test cancellation\n")
+{
+	bool ret;
+	int i;
+
+	for (i = 0; i < 20; i++) {
+		ret = vty_check_for_cancel(vty);
+
+		zlog_debug("client_test_cancel: %s cancel command %s",
+			   frr_get_progname(), ret ? "YES" : "no");
+		if (ret)
+			break;
+
+		usleep(500 * 1000);
+	}
+
+	vty_out(vty, "%s: test cancel: %s\n", frr_get_progname(),
+		ret ? "true" : "false");
+
+	return CMD_SUCCESS;
+}
+/* TODO */
+
 /* Display current configuration. */
 static int vty_config_write(struct vty *vty)
 {
@@ -3571,6 +3605,9 @@ void vty_init(struct event_loop *master_thread, bool do_command_logging)
 	install_element(VIEW_NODE, &show_tcmalloc_stats_cmd);
 	install_element(CONFIG_NODE, &lib_tcmalloc_config_cmd);
 #endif /* HAVE_TCMALLOC */
+
+	/* TODO -- testing */
+	install_element(ENABLE_NODE, &vty_client_test_cancel_cmd);
 }
 
 void vty_terminate(void)

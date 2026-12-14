@@ -848,6 +848,10 @@ def test_linux_mpls_routes():
 
     thisDir = os.path.dirname(os.path.realpath(__file__))
 
+    #
+    # TODO skip this on kernels where mpls ecmp is not working
+    #
+
     # Verify Linux Kernel MPLS routes
     print("\n\n** Verifying Linux Kernel MPLS routes")
     print("******************************************\n")

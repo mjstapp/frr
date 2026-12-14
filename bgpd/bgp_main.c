@@ -571,6 +571,13 @@ CPP_NOTICE("Remove `--no_zebra` option as that it is deprecated")
 	bgp_if_init();
 
 	frr_config_fork();
+
+	/* TODO */
+	#include "bgp_attr.h"
+	zlog_info("BGP: node %zd, pi %zd, attr %zd, extra %zd",
+		  sizeof(struct bgp_dest), sizeof(struct bgp_path_info),
+		  sizeof(struct attr), sizeof(struct attr_extra));
+
 	/* must be called after fork() */
 	bgp_gr_apply_running_config();
 	bgp_pthreads_run();

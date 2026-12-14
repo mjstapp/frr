@@ -144,6 +144,9 @@ def test_bgp_ecmp():
     if tgen.routers_have_failure():
         pytest.skip(tgen.errors)
 
+    #  TODO
+    tgen.cli()
+
     expect = {
         "routerId": "10.0.255.1",
         "routes": {},
